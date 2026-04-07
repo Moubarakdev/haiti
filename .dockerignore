@@ -1,0 +1,16 @@
+.git
+.github
+node_modules
+.next
+.env
+.env.local
+.env*.local
+*.log
+Dockerfile
+docker-compose*.yml
+.dockerignore
+README.md
+db/
+download/
+dev.log
+server.log

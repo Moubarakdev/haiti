@@ -1,0 +1,29 @@
+:81 {
+	@transform_port_query {
+		query XTransformPort=*
+	}
+
+	handle @transform_port_query {
+		reverse_proxy localhost:{query.XTransformPort} {
+			header_up Host {host}
+			header_up X-Forwarded-For {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP {remote_host}
+		}
+	}
+
+	handle {
+		# Nginx load balancer → N instances Next.js
+		reverse_proxy localhost:18080 {
+			header_up Host              {host}
+			header_up X-Forwarded-For  {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+			header_up X-Real-IP        {remote_host}
+
+			#Healthcheck passif : retire un upstream si 3 erreurs consécutives
+			fail_duration 30s
+			max_fails     3
+			unhealthy_latency 10s
+		}
+	}
+}
